@@ -4,10 +4,13 @@ package ru.reallyauction.auction;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,9 +21,17 @@ public final class AuctionGUI {
             ChatColor.GOLD + "АУКЦИОН";
 
     private final AuctionManager manager;
+    private final NamespacedKey auctionIdKey;
 
-    public AuctionGUI(AuctionManager manager) {
+    public AuctionGUI(
+            JavaPlugin plugin,
+            AuctionManager manager
+    ) {
         this.manager = manager;
+        this.auctionIdKey = new NamespacedKey(
+                plugin,
+                "auction_id"
+        );
     }
 
     public void open(Player player) {
@@ -56,7 +67,8 @@ public final class AuctionGUI {
                 Material.COMPASS,
                 ChatColor.YELLOW + "Выбрать категорию",
                 List.of(
-                        ChatColor.GRAY + "Сейчас выбрана: Все Предметы"
+                        ChatColor.GRAY
+                                + "Сейчас выбрана: Все Предметы"
                 )
         ));
 
@@ -64,7 +76,8 @@ public final class AuctionGUI {
                 Material.CLOCK,
                 ChatColor.YELLOW + "Сортировка",
                 List.of(
-                        ChatColor.GRAY + "Нажмите, чтобы изменить сортировку",
+                        ChatColor.GRAY
+                                + "Нажмите, чтобы изменить сортировку",
                         ChatColor.YELLOW + "Сначала новые"
                 )
         ));
@@ -104,11 +117,17 @@ public final class AuctionGUI {
             if (meta != null) {
                 List<String> lore = new ArrayList<>();
 
+                String sellerName = Bukkit
+                        .getOfflinePlayer(auction.getSeller())
+                        .getName();
+
+                if (sellerName == null) {
+                    sellerName = "Неизвестен";
+                }
+
                 lore.add(
                         ChatColor.GRAY + "Продавец: "
-                                + Bukkit.getOfflinePlayer(
-                                        auction.getSeller()
-                                ).getName()
+                                + sellerName
                 );
 
                 lore.add(
@@ -135,6 +154,13 @@ public final class AuctionGUI {
                 );
 
                 meta.setLore(lore);
+
+                meta.getPersistentDataContainer().set(
+                        auctionIdKey,
+                        PersistentDataType.STRING,
+                        auction.getId().toString()
+                );
+
                 item.setItemMeta(meta);
             }
 
@@ -143,6 +169,23 @@ public final class AuctionGUI {
         }
 
         player.openInventory(inventory);
+    }
+
+    public String getAuctionId(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+
+        return item.getItemMeta()
+                .getPersistentDataContainer()
+                .get(
+                        auctionIdKey,
+                        PersistentDataType.STRING
+                );
+    }
+
+    public boolean isAuctionMenu(String title) {
+        return TITLE.equals(title);
     }
 
     private ItemStack createItem(
