@@ -5,7 +5,12 @@ main: ru.reallyauction.ReallyAuction
 api-version: '1.21.11'
 author: Dfahs
 
+depend:
+  - VanillaEconomy
+
 commands:
   ah:
     description: Аукцион
     usage: /ah
+    aliases:
+      - auction
