@@ -1,0 +1,11 @@
+
+name: ReallyAuction
+version: 1.0.0
+main: ru.reallyauction.ReallyAuction
+api-version: '1.21.11'
+author: Dfahs
+
+commands:
+  ah:
+    description: Аукцион
+    usage: /ah
